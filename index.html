@@ -1,0 +1,687 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Psikotes Online DISC, PAPI Kostick &amp; CFIT — Portal Kandidat &amp; Dashboard HRD</title>
+  <link rel="stylesheet" href="css/styles.css?v=5" />
+</head>
+<body>
+  <!-- Topbar -->
+  <header class="topbar no-print">
+    <div class="topbar-inner">
+      <div class="brand" id="brand-home">
+        <div class="brand-mark">HR</div>
+        <div>
+          <div class="brand-title">Psikotes Online Terpadu (DISC • PAPI • CFIT)</div>
+          <div class="brand-sub" id="brand-company-name">Sistem Asesmen HRD</div>
+        </div>
+      </div>
+      <nav class="nav-actions">
+        <button type="button" class="btn btn-primary btn-sm" id="nav-btn-portal">Portal Kandidat</button>
+        <button type="button" class="btn btn-ghost btn-sm" id="nav-btn-hrd">Dashboard HRD</button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- VIEW 1: PORTAL KANDIDAT -->
+    <section id="view-portal">
+      <div class="hero-grid">
+        <div class="hero-card">
+          <div>
+            <span class="badge" style="background: rgba(255,255,255,0.16); color: #fff;">Asesmen Psikologi Kerja</span>
+            <h1>Psikotes Online Terpadu: DISC, PAPI Kostick &amp; CFIT</h1>
+            <p>
+              Sistem asesmen komprehensif untuk memetakan gaya perilaku kerja, preferensi peran &amp; kebutuhan kerja,
+              serta kapasitas penalaran kognitif non-verbal kandidat.
+            </p>
+            <div class="disc-pills">
+              <div class="disc-pill">
+                <strong>DISC (24 Nomor)</strong>
+                Memetakan profil D, I, S, C pada 3 grafik (Most/Public, Least/Core, Change).
+              </div>
+              <div class="disc-pill">
+                <strong>PAPI Kostick (90 Nomor)</strong>
+                Memetakan 20 dimensi peran &amp; kebutuhan kerja dalam 7 aspek pada Psikogram Radar.
+              </div>
+              <div class="disc-pill">
+                <strong>CFIT Skala 3 (4 Subtes / 50 Soal)</strong>
+                Tes penalaran figural (Series, Classification, Matrices, Conditions) untuk estimasi IQ.
+              </div>
+              <div class="disc-pill">
+                <strong>Laporan Instan &amp; Portabel</strong>
+                Grafik psikogram siap cetak PDF, undangan URL HRD, dan impor hasil lintas perangkat.
+              </div>
+            </div>
+          </div>
+          <div style="margin-top: 1.5rem; padding-top: 1rem; border-top: 1px solid rgba(255,255,255,0.15); font-size: 0.84rem; color: #cbd5e1;">
+            Estimasi durasi: <strong id="portal-default-duration" style="color:#fff;">DISC 15 mnt &bull; PAPI 25 mnt &bull; CFIT 12.5 mnt</strong>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header" style="margin-bottom: 0.85rem;">
+            <div>
+              <h2 class="card-title">Mulai Psikotes Kandidat</h2>
+              <p class="card-subtitle">Pilih jenis tes atau tempel kode/link undangan dari HRD.</p>
+            </div>
+          </div>
+
+          <!-- Pending offline retry banner -->
+          <div id="portal-pending-banner" class="alert alert-warn hidden">
+            <div><strong>Ada Hasil Tes Belum Terkirim ke Server</strong></div>
+            <div id="portal-pending-info" style="margin: 0.25rem 0 0.6rem;"></div>
+            <button type="button" class="btn btn-primary btn-sm" id="btn-retry-pending">Kirim Ulang Sekarang</button>
+          </div>
+
+          <!-- Draft banner -->
+          <div id="portal-draft-banner" class="alert alert-warn hidden">
+            <div><strong>Ditemukan Sesi Tes Belum Selesai</strong></div>
+            <div id="portal-draft-info" style="margin: 0.25rem 0 0.6rem;"></div>
+            <div style="display:flex; gap:0.5rem;">
+              <button type="button" class="btn btn-primary btn-sm" id="btn-resume-draft">Lanjutkan Tes</button>
+              <button type="button" class="btn btn-secondary btn-sm" id="btn-discard-draft">Mulai Baru</button>
+            </div>
+          </div>
+
+          <!-- Invite banner -->
+          <div id="portal-invite-banner" class="alert alert-info hidden"></div>
+
+          <!-- Input kode undangan -->
+          <div style="display:flex; gap:0.5rem; margin-bottom: 1.05rem;">
+            <input type="text" id="invite-code-input" placeholder="Punya kode / link undangan HRD? Tempel di sini..." />
+            <button type="button" class="btn btn-secondary" id="btn-apply-invite" style="white-space:nowrap;">Pakai Kode</button>
+          </div>
+
+          <!-- Selector Jenis Tes -->
+          <div id="portal-test-selector">
+            <label style="display:block; margin-bottom:0.45rem;">Pilih Jenis Psikotes</label>
+            <div class="test-selector-grid-3">
+              <button type="button" class="test-type-option active" data-select-test="DISC">
+                <div style="font-weight:700; font-size:0.92rem;">Psikotes DISC</div>
+                <div style="font-size:0.76rem; color:var(--text-muted); margin-top:0.15rem;">24 Kelompok (P/K) &bull; ~15 mnt</div>
+              </button>
+              <button type="button" class="test-type-option" data-select-test="PAPI">
+                <div style="font-weight:700; font-size:0.92rem;">PAPI Kostick</div>
+                <div style="font-size:0.76rem; color:var(--text-muted); margin-top:0.15rem;">90 Pasang (A/B) &bull; ~25 mnt</div>
+              </button>
+              <button type="button" class="test-type-option" data-select-test="CFIT">
+                <div style="font-weight:700; font-size:0.92rem;">Tes IQ CFIT</div>
+                <div style="font-size:0.76rem; color:var(--text-muted); margin-top:0.15rem;">4 Subtes (50 Soal) &bull; 12.5 mnt</div>
+              </button>
+            </div>
+          </div>
+
+          <form id="portal-candidate-form">
+            <div class="form-grid">
+              <div class="form-group">
+                <label for="cand-name">Nama Lengkap <span class="required">*</span></label>
+                <input type="text" id="cand-name" placeholder="Contoh: Andi Wijaya" required />
+              </div>
+              <div class="form-group">
+                <label for="cand-position">Posisi yang Dilamar <span class="required">*</span></label>
+                <input type="text" id="cand-position" placeholder="Contoh: Staff Finance / Supervisor" required />
+              </div>
+              <div class="form-group">
+                <label for="cand-email">Email</label>
+                <input type="email" id="cand-email" placeholder="nama@email.com" />
+              </div>
+              <div class="form-group">
+                <label for="cand-phone">No. WhatsApp / HP</label>
+                <input type="text" id="cand-phone" placeholder="0812-xxxx-xxxx" />
+              </div>
+              <div class="form-group full">
+                <label for="cand-education">Pendidikan Terakhir</label>
+                <input type="text" id="cand-education" placeholder="Contoh: S1 Manajemen / D3 Akuntansi" />
+              </div>
+            </div>
+
+            <div class="instruction-box" style="margin-top: 1.05rem;" id="portal-instruction-box"></div>
+
+            <button type="submit" class="btn btn-primary btn-lg" style="width:100%;" id="btn-start-test">Mulai Mengerjakan Tes Sekarang</button>
+          </form>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW 2: RUNNER TES (DISC, PAPI & CFIT) -->
+    <section id="view-test" class="hidden">
+      <div class="container-narrow">
+        <div id="test-time-expired-alert" class="alert alert-warn hidden">
+          <strong>Waktu Pengerjaan Telah Habis!</strong> Silakan segera lengkapi nomor yang tersisa lalu klik tombol kirim jawaban.
+        </div>
+
+        <div class="test-topbar">
+          <div>
+            <div style="display:flex; align-items:center; gap:0.45rem;">
+              <span class="badge badge-blue" id="test-type-badge">DISC</span>
+              <span style="font-size:0.78rem; font-weight:700; color:var(--text-light); text-transform:uppercase;">Kandidat Aktif</span>
+            </div>
+            <div style="font-weight:700; font-size:1rem; margin-top:0.15rem;" id="test-candidate-label">-</div>
+          </div>
+          <div class="progress-wrap">
+            <div class="progress-meta">
+              <span id="test-progress-text">Terjawab 0 dari 24 nomor</span>
+              <span id="test-progress-pct">0%</span>
+            </div>
+            <div class="progress-bar">
+              <div class="progress-fill" id="test-progress-fill" style="width:0%;"></div>
+            </div>
+          </div>
+          <div class="timer-pill" id="test-timer-pill">15:00</div>
+        </div>
+
+        <div class="question-box">
+          <div class="question-head">
+            <div style="font-weight: 700; font-size: 1rem;" id="question-number-title">Kelompok Pernyataan 1</div>
+            <div style="display:flex; align-items:center; gap:0.75rem; flex-wrap:wrap;">
+              <label id="papi-autoadvance-wrap" class="hidden" style="display:flex; align-items:center; gap:0.35rem; font-size:0.8rem; font-weight:600; cursor:pointer;">
+                <input type="checkbox" id="papi-autoadvance-chk" checked style="width:auto;" />
+                Otomatis lanjut setelah pilih
+              </label>
+              <div id="question-status-badge"></div>
+            </div>
+          </div>
+
+          <!-- DISC 24-item Table -->
+          <div id="disc-question-body-wrap">
+            <table class="question-table">
+              <thead>
+                <tr>
+                  <th>Pernyataan Sifat / Perilaku Kerja</th>
+                  <th class="col-choice">Paling (P)</th>
+                  <th class="col-choice">Kurang (K)</th>
+                </tr>
+              </thead>
+              <tbody id="question-items-body"></tbody>
+            </table>
+          </div>
+
+          <!-- PAPI Kostick 90-item Pair Cards -->
+          <div id="papi-question-body-wrap" class="hidden">
+            <div style="padding: 1rem 1.25rem 0; font-size: 0.85rem; color: var(--text-muted);">
+              Pilih salah satu pernyataan (<strong>A</strong> atau <strong>B</strong>) yang paling menggambarkan diri Anda dalam bekerja (bisa tekan tombol <code>A</code> / <code>B</code> di keyboard):
+            </div>
+            <div class="papi-choices-grid" id="papi-choices-container"></div>
+          </div>
+
+          <!-- CFIT 4-Subtest Figural Area -->
+          <div id="cfit-question-body-wrap" class="hidden cfit-body-wrap">
+            <div class="cfit-subtest-banner" id="cfit-subtest-instruction"></div>
+            <div class="cfit-stimulus-area" id="cfit-stimulus-area"></div>
+            <div class="cfit-options-grid" id="cfit-options-grid"></div>
+          </div>
+
+          <div style="padding: 1rem 1.25rem; background: var(--surface-muted); border-top: 1px solid var(--border); display:flex; justify-content:space-between; align-items:center; gap:0.75rem; flex-wrap:wrap;">
+            <button type="button" class="btn btn-secondary" id="btn-prev-q">&larr; Sebelumnya</button>
+            <div style="display:flex; gap:0.5rem; flex-wrap:wrap;">
+              <button type="button" class="btn btn-success hidden" id="btn-submit-test-early">Selesaikan &amp; Kirim Sekarang</button>
+              <button type="button" class="btn btn-primary" id="btn-next-q">Berikutnya &rarr;</button>
+              <button type="button" class="btn btn-primary hidden" id="btn-cfit-next-subtest">Lanjut ke Subtes Berikutnya &rarr;</button>
+              <button type="button" class="btn btn-success hidden" id="btn-submit-test">Kirim Jawaban &amp; Selesaikan Tes</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="card card-compact" style="margin-top: 1rem;">
+          <div style="font-size:0.8rem; font-weight:700; color:var(--text-muted); margin-bottom:0.35rem;" id="nav-dots-label">Navigasi Nomor Soal (Klik untuk berpindah)</div>
+          <div class="question-nav-dots" id="question-nav-dots"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW 3: HASIL / SELESAI KANDIDAT -->
+    <section id="view-result" class="hidden">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:1rem;" class="no-print">
+        <button type="button" class="btn btn-secondary btn-sm" onclick="document.getElementById('nav-btn-portal').click()">&larr; Kembali ke Portal</button>
+      </div>
+      <div id="result-view-body"></div>
+    </section>
+
+    <!-- VIEW 4: DASHBOARD HRD -->
+    <section id="view-hrd" class="hidden">
+      <!-- Lock Screen PIN HRD -->
+      <div id="hrd-lock-screen" class="container-narrow" style="max-width:440px; margin-top:2rem;">
+        <div class="card">
+          <h2 class="card-title">Masuk Dashboard HRD</h2>
+          <p class="card-subtitle" style="margin-bottom:1rem;">
+            Masukkan PIN HRD untuk mengelola undangan kandidat, melihat grafik DISC, Psikogram PAPI Kostick, dan laporan IQ CFIT. Sesi dilindungi autentikasi server berbatas waktu.
+          </p>
+          <form id="hrd-login-form">
+            <div class="form-group" style="margin-bottom: 1rem;">
+              <label for="hrd-pin-input">PIN Dashboard HRD</label>
+              <input type="password" id="hrd-pin-input" placeholder="Masukkan PIN HRD..." autocomplete="current-password" required />
+            </div>
+            <button type="submit" class="btn btn-primary" id="btn-hrd-login" style="width:100%;">Buka Dashboard HRD</button>
+          </form>
+        </div>
+      </div>
+
+      <!-- Main HRD Workspace -->
+      <div id="hrd-dashboard-main" class="hidden">
+        <div class="toolbar">
+          <div>
+            <h1 style="margin:0; font-size:1.45rem;">Dashboard Asesmen HRD</h1>
+            <div style="font-size:0.85rem; color:var(--text-muted);">Kelola undangan tes DISC, PAPI Kostick &amp; CFIT, analisis psikogram, dan rekap hasil seleksi.</div>
+          </div>
+          <div class="toolbar-group">
+            <button type="button" class="btn btn-secondary btn-sm" id="btn-open-import-modal">Import Hasil Kandidat</button>
+            <button type="button" class="btn btn-secondary btn-sm" id="btn-export-csv">Export CSV (Excel)</button>
+            <button type="button" class="btn btn-ghost btn-sm" id="btn-hrd-lock">Kunci Dashboard</button>
+          </div>
+        </div>
+
+        <div class="stats-grid">
+          <div class="stat-card">
+            <div class="stat-label">Total Peserta Selesai</div>
+            <div class="stat-value" id="stat-total-results">0</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Undangan Menunggu</div>
+            <div class="stat-value" id="stat-pending-invites">0</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Tipe DISC Terbanyak</div>
+            <div class="stat-value" id="stat-top-dim">-</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Rata-rata Durasi</div>
+            <div class="stat-value" id="stat-avg-duration">-</div>
+          </div>
+        </div>
+
+        <div class="tabs">
+          <button type="button" class="tab-btn active" data-hr-tab="results">Hasil Kandidat</button>
+          <button type="button" class="tab-btn" data-hr-tab="integrated">Laporan Terpadu (3 Tes)</button>
+          <button type="button" class="tab-btn" data-hr-tab="invites">Undangan &amp; Link Tes</button>
+          <button type="button" class="tab-btn" data-hr-tab="analytics">Analisis &amp; Panduan Baca</button>
+          <button type="button" class="tab-btn" data-hr-tab="settings">Pengaturan</button>
+        </div>
+
+        <!-- TAB 1: HASIL KANDIDAT -->
+        <div id="hr-tab-results" class="card">
+          <div class="toolbar">
+            <div class="toolbar-group" style="flex:1; min-width: 260px;">
+              <input type="text" id="hr-search-input" placeholder="Cari nama, posisi, atau email..." style="max-width: 230px;" />
+              <select id="hr-filter-test-type" style="max-width: 155px;">
+                <option value="">Semua Jenis Tes</option>
+                <option value="DISC">DISC (24 Soal)</option>
+                <option value="PAPI">PAPI Kostick (90)</option>
+                <option value="CFIT">CFIT Skala 3 (50)</option>
+              </select>
+              <select id="hr-filter-dim" style="max-width: 165px;">
+                <option value="">Semua Tipe DISC</option>
+                <option value="D">Dominant (D..)</option>
+                <option value="I">Influence (I..)</option>
+                <option value="S">Steadiness (S..)</option>
+                <option value="C">Compliance (C..)</option>
+              </select>
+              <select id="hr-filter-status" style="max-width: 150px;">
+                <option value="">Semua Status</option>
+                <option value="Baru">Baru</option>
+                <option value="Shortlist">Shortlist</option>
+                <option value="Interview">Interview</option>
+                <option value="Diterima">Diterima</option>
+                <option value="Ditolak">Ditolak</option>
+              </select>
+            </div>
+            <button type="button" class="btn btn-secondary btn-sm" id="btn-seed-samples">Muat Data Contoh</button>
+          </div>
+
+          <div class="data-table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Kandidat</th>
+                  <th>Jenis Tes</th>
+                  <th>Posisi</th>
+                  <th>Profil / Skor Utama</th>
+                  <th>Waktu &amp; Integritas</th>
+                  <th>Status Seleksi</th>
+                  <th>Aksi</th>
+                </tr>
+              </thead>
+              <tbody id="hr-results-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- TAB 2: UNDANGAN & LINK TES -->
+        <div id="hr-tab-invites" class="hidden">
+          <div class="card" style="margin-bottom: 1.25rem;">
+            <h3 class="card-title" style="margin-bottom: 0.35rem;">Buat Link Undangan Tes Kandidat</h3>
+            <p class="card-subtitle" style="margin-bottom: 1rem;">
+              Pilih jenis asesmen (DISC, PAPI Kostick, CFIT, atau Paket Berurutan) dan kirimkan link ke kandidat.
+            </p>
+            <form id="hr-create-invite-form">
+              <div class="form-grid">
+                <div class="form-group">
+                  <label for="inv-cand-name">Nama Kandidat <span class="required">*</span></label>
+                  <input type="text" id="inv-cand-name" placeholder="Nama lengkap kandidat" required />
+                </div>
+                <div class="form-group">
+                  <label for="inv-cand-pos">Posisi yang Dilamar <span class="required">*</span></label>
+                  <input type="text" id="inv-cand-pos" placeholder="Contoh: Sales Supervisor" required />
+                </div>
+                <div class="form-group">
+                  <label for="inv-test-type">Jenis Tes</label>
+                  <select id="inv-test-type">
+                    <option value="DISC">DISC (24 Soal)</option>
+                    <option value="PAPI">PAPI Kostick (90 Soal)</option>
+                    <option value="CFIT">CFIT Skala 3 (4 Subtes / 50 Soal)</option>
+                    <option value="BOTH">Paket 2 Tes (DISC + PAPI Kostick)</option>
+                    <option value="ALL">Paket Lengkap 3 Tes (DISC + PAPI + CFIT)</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label for="inv-duration">Batas Waktu DISC/PAPI (Menit; CFIT tetap 12.5 mnt)</label>
+                  <input type="number" id="inv-duration" min="0" max="120" value="15" />
+                </div>
+                <div class="form-group full">
+                  <label for="inv-cand-email">Email Kandidat</label>
+                  <input type="email" id="inv-cand-email" placeholder="opsional@email.com" />
+                </div>
+                <div class="form-group full" style="flex-direction: row; align-items: center; gap: 0.55rem;">
+                  <input type="checkbox" id="inv-show-result" checked style="width:auto;" />
+                  <label for="inv-show-result" style="margin:0; font-weight:500;">Tampilkan laporan grafik hasil ke kandidat setelah selesai (hapus centang jika hasil khusus HRD)</label>
+                </div>
+              </div>
+              <div style="margin-top: 1rem;">
+                <button type="submit" class="btn btn-primary">Buat Undangan &amp; Salin Link</button>
+              </div>
+            </form>
+          </div>
+
+          <div class="card">
+            <h3 class="card-title" style="margin-bottom: 0.85rem;">Daftar Undangan Dibuat</h3>
+            <div class="data-table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Kode</th>
+                    <th>Jenis Tes</th>
+                    <th>Kandidat</th>
+                    <th>Posisi</th>
+                    <th>Pengaturan</th>
+                    <th>Status</th>
+                    <th>Aksi</th>
+                  </tr>
+                </thead>
+                <tbody id="hr-invites-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- TAB 3: ANALISIS & PANDUAN -->
+        <div id="hr-tab-analytics" class="hidden">
+          <div class="report-sections" style="margin-top:0;">
+            <div class="card">
+              <h3 class="card-title" style="margin-bottom: 0.85rem;">Distribusi Dimensi Dominan DISC</h3>
+              <div id="hr-analytics-bars"></div>
+            </div>
+            <div class="card">
+              <h3 class="card-title" style="margin-bottom: 0.85rem;">Panduan Membaca DISC, PAPI &amp; CFIT (HRD)</h3>
+              <ul style="padding-left: 1.15rem; margin:0; font-size:0.88rem; color:var(--text-muted);">
+                <li style="margin-bottom:0.5rem;">
+                  <strong>DISC (3 Grafik):</strong> <em>Graph 1 Most</em> menunjukkan perilaku adaptasi di lingkungan kerja; <em>Graph 2 Least</em> karakter alami di bawah tekanan; <em>Graph 3 Change</em> profil utama saat ini.
+                </li>
+                <li style="margin-bottom:0.5rem;">
+                  <strong>PAPI Kostick (20 Dimensi • Skala 0–9):</strong> Mengukur 10 Peran (Role) dan 10 Kebutuhan (Need) kerja. Skor <strong>7–9</strong> = kuat/tinggi; <strong>4–6</strong> = moderat; <strong>0–3</strong> = rendah.
+                </li>
+                <li>
+                  <strong>CFIT Skala 3 (50 Soal • 4 Subtes):</strong> Mengukur inteligensi fluida non-verbal (<em>Series, Classification, Matrices, Conditions</em>) tanpa bias bahasa/hafalan, menghasilkan skor IQ estimasi, persentil, dan klasifikasi kecerdasan.
+                </li>
+              </ul>
+            </div>
+          </div>
+        </div>
+
+        <!-- TAB: LAPORAN TERPADU (DISC + PAPI + CFIT) -->
+        <div id="hr-tab-integrated" class="hidden">
+          <div class="card" style="margin-bottom: 1.25rem;">
+            <h3 class="card-title" style="margin-bottom: 0.35rem;">Kandidat dengan Beberapa Hasil Tes (Deteksi Otomatis)</h3>
+            <p class="card-subtitle" style="margin-bottom: 1rem;">
+              Kandidat yang memiliki lebih dari 1 hasil tes (DISC, PAPI Kostick, CFIT) otomatis dikelompokkan di sini untuk disusun menjadi <strong>Laporan Interpretasi Karyawan Awal</strong>.
+            </p>
+            <div class="data-table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Kandidat</th>
+                    <th>Posisi</th>
+                    <th>Kelengkapan Tes</th>
+                    <th>Aksi</th>
+                  </tr>
+                </thead>
+                <tbody id="hr-integrated-groups-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="card">
+            <h3 class="card-title" style="margin-bottom: 0.35rem;">Susun Laporan Terpadu Manual (Pilih Hasil DISC, PAPI &amp; CFIT)</h3>
+            <p class="card-subtitle" style="margin-bottom: 1rem;">
+              Jika kandidat memakai nama/ejaan berbeda antar tes, pilih masing-masing hasil tes secara manual untuk digabungkan dalam 1 laporan cetak PDF.
+            </p>
+            <form id="hr-integrated-manual-form">
+              <div class="form-grid">
+                <div class="form-group">
+                  <label for="int-sel-disc">Hasil Tes DISC</label>
+                  <select id="int-sel-disc"></select>
+                </div>
+                <div class="form-group">
+                  <label for="int-sel-papi">Hasil Tes PAPI Kostick</label>
+                  <select id="int-sel-papi"></select>
+                </div>
+                <div class="form-group">
+                  <label for="int-sel-cfit">Hasil Tes IQ CFIT</label>
+                  <select id="int-sel-cfit"></select>
+                </div>
+                <div class="form-group" style="justify-content: flex-end;">
+                  <button type="submit" class="btn btn-primary" style="width:100%;">Buka Laporan Interpretasi Karyawan Awal</button>
+                </div>
+              </div>
+            </form>
+          </div>
+        </div>
+
+        <!-- TAB 4: PENGATURAN -->
+        <div id="hr-tab-settings" class="hidden">
+          <div class="report-sections" style="margin-top:0;">
+            <div class="card">
+              <h3 class="card-title" style="margin-bottom: 0.85rem;">Pengaturan Sistem HRD (Tersimpan di Google Sheets)</h3>
+              <form id="hr-settings-form">
+                <div class="form-group" style="margin-bottom:0.85rem;">
+                  <label for="set-company-name">Nama Perusahaan / Organisasi</label>
+                  <input type="text" id="set-company-name" required />
+                </div>
+                <div class="form-grid" style="margin-bottom:0.85rem;">
+                  <div class="form-group">
+                    <label for="set-default-duration">Durasi Default DISC (Menit)</label>
+                    <input type="number" id="set-default-duration" min="0" max="120" />
+                  </div>
+                  <div class="form-group">
+                    <label for="set-default-papi-duration">Durasi Default PAPI (Menit)</label>
+                    <input type="number" id="set-default-papi-duration" min="0" max="120" />
+                  </div>
+                </div>
+                <div class="form-group" style="flex-direction: row; align-items: center; gap: 0.5rem; margin-bottom: 0.55rem;">
+                  <input type="checkbox" id="set-default-show-result" style="width:auto;" />
+                  <label for="set-default-show-result" style="margin:0; font-weight:500;">Default tampilkan hasil tes kepada kandidat</label>
+                </div>
+                <div class="form-group" style="flex-direction: row; align-items: center; gap: 0.5rem; margin-bottom: 1rem;">
+                  <input type="checkbox" id="set-allow-open-access" style="width:auto;" />
+                  <label for="set-allow-open-access" style="margin:0; font-weight:500;">Izinkan akses Portal tanpa kode undangan (nonaktifkan untuk hanya memakai undangan)</label>
+                </div>
+                <hr style="border:none; border-top:1px solid var(--border); margin:1rem 0;" />
+                <div style="font-weight:700; font-size:0.9rem; margin-bottom:0.55rem;">Ganti PIN Dashboard HRD (Opsional)</div>
+                <div class="form-grid" style="margin-bottom:1rem;">
+                  <div class="form-group full">
+                    <label for="set-pin-current">PIN Saat Ini</label>
+                    <input type="password" id="set-pin-current" placeholder="Isi jika ingin mengganti PIN" autocomplete="current-password" />
+                  </div>
+                  <div class="form-group">
+                    <label for="set-pin-new">PIN Baru (min. 6 karakter)</label>
+                    <input type="password" id="set-pin-new" placeholder="PIN baru..." autocomplete="new-password" />
+                  </div>
+                  <div class="form-group">
+                    <label for="set-pin-confirm">Konfirmasi PIN Baru</label>
+                    <input type="password" id="set-pin-confirm" placeholder="Ulangi PIN baru..." autocomplete="new-password" />
+                  </div>
+                </div>
+                <button type="submit" class="btn btn-primary" id="btn-save-settings">Simpan Pengaturan</button>
+              </form>
+            </div>
+
+            <div class="card">
+              <h3 class="card-title" style="margin-bottom: 0.5rem;">Cadangkan &amp; Migrasi Data Lama ke Google Sheets</h3>
+              <p class="card-subtitle" style="margin-bottom: 1rem;">
+                Seluruh data undangan, hasil, evaluasi, dan pengaturan kini tersimpan terpusat di Google Sheets. Gunakan fitur di bawah untuk mengunduh backup JSON atau memindahkan data lama dari <code>localStorage</code> / backup JSON sekali jalan.
+              </p>
+              <div style="display:flex; flex-direction:column; gap:0.65rem; align-items:flex-start;">
+                <button type="button" class="btn btn-secondary" id="btn-backup-json">Unduh Backup Database (.json)</button>
+                <button type="button" class="btn btn-primary" id="btn-migrate-local">Migrasi Data Lama (localStorage) ke Google Sheets</button>
+                <div class="form-group" style="width:100%; margin-top:0.35rem;">
+                  <label for="migrate-json-file">Atau Migrasi dari File Backup Lama (.json)</label>
+                  <input type="file" id="migrate-json-file" accept=".json,application/json" />
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- MODAL LAPORAN DETAIL HRD -->
+  <div id="report-modal" class="modal-backdrop hidden">
+    <div class="modal-card">
+      <div class="toolbar no-print" style="border-bottom: 1px solid var(--border); padding-bottom: 0.75rem;">
+        <div style="font-weight:700;">Detail Laporan Psikotes Kandidat</div>
+        <div class="toolbar-group">
+          <button type="button" class="btn btn-secondary btn-sm" id="btn-print-modal-report">Cetak / Simpan PDF</button>
+          <button type="button" class="btn btn-ghost btn-sm" id="btn-close-report-modal">Tutup &times;</button>
+        </div>
+      </div>
+
+      <div id="modal-report-content"></div>
+
+      <div id="modal-hr-eval-box" class="card card-compact no-print" style="margin-top: 1.25rem; background: var(--surface-muted);">
+        <h4 style="margin: 0 0 0.65rem;">Evaluasi &amp; Catatan HRD</h4>
+        <div class="form-grid">
+          <div class="form-group">
+            <label for="modal-hr-status">Status Rekrutmen</label>
+            <select id="modal-hr-status">
+              <option value="Baru">Baru</option>
+              <option value="Shortlist">Shortlist</option>
+              <option value="Interview">Interview</option>
+              <option value="Diterima">Diterima</option>
+              <option value="Ditolak">Ditolak</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="modal-hr-notes">Catatan Wawancara / Rekomendasi</label>
+            <input type="text" id="modal-hr-notes" placeholder="Tulis catatan penilaian HRD..." />
+          </div>
+        </div>
+        <div style="margin-top: 0.75rem;">
+          <button type="button" class="btn btn-primary btn-sm" id="btn-save-modal-meta">Simpan Evaluasi HRD</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL UBAH UNDANGAN HRD -->
+  <div id="edit-invite-modal" class="modal-backdrop hidden no-print">
+    <div class="modal-card modal-sm">
+      <div class="toolbar" style="margin-bottom:0.75rem;">
+        <div style="font-weight:700;">Ubah Data Undangan</div>
+        <button type="button" class="btn btn-ghost btn-sm" id="btn-close-edit-invite-modal">&times;</button>
+      </div>
+      <form id="hr-edit-invite-form">
+        <input type="hidden" id="edit-inv-id" />
+        <input type="hidden" id="edit-inv-updated-at" />
+        <div class="form-group" style="margin-bottom:0.75rem;">
+          <label for="edit-inv-name">Nama Kandidat</label>
+          <input type="text" id="edit-inv-name" required />
+        </div>
+        <div class="form-group" style="margin-bottom:0.75rem;">
+          <label for="edit-inv-email">Email Kandidat</label>
+          <input type="email" id="edit-inv-email" />
+        </div>
+        <div class="form-group" style="margin-bottom:0.75rem;">
+          <label for="edit-inv-pos">Posisi</label>
+          <input type="text" id="edit-inv-pos" required />
+        </div>
+        <div class="form-grid" style="margin-bottom:0.75rem;">
+          <div class="form-group">
+            <label for="edit-inv-test-type">Jenis Tes</label>
+            <select id="edit-inv-test-type">
+              <option value="DISC">DISC (24 Soal)</option>
+              <option value="PAPI">PAPI Kostick (90 Soal)</option>
+              <option value="CFIT">CFIT Skala 3 (50 Soal)</option>
+              <option value="BOTH">DISC + PAPI</option>
+              <option value="ALL">DISC + PAPI + CFIT</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="edit-inv-duration">Durasi (Menit)</label>
+            <input type="number" id="edit-inv-duration" min="0" max="120" />
+          </div>
+        </div>
+        <div class="form-group" style="margin-bottom:0.75rem;">
+          <label for="edit-inv-status">Status Undangan</label>
+          <select id="edit-inv-status">
+            <option value="Menunggu">Menunggu</option>
+            <option value="Berjalan">Berjalan</option>
+            <option value="Selesai">Selesai</option>
+            <option value="Dibatalkan">Dibatalkan</option>
+          </select>
+        </div>
+        <div class="form-group" style="flex-direction:row; align-items:center; gap:0.5rem; margin-bottom:1rem;">
+          <input type="checkbox" id="edit-inv-show-result" style="width:auto;" />
+          <label for="edit-inv-show-result" style="margin:0; font-weight:500;">Tampilkan hasil ke kandidat</label>
+        </div>
+        <button type="submit" class="btn btn-primary" id="btn-save-edit-invite" style="width:100%;">Simpan Perubahan Undangan</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL IMPORT HASIL KANDIDAT -->
+  <div id="import-modal" class="modal-backdrop hidden no-print">
+    <div class="modal-card modal-sm">
+      <div class="toolbar" style="margin-bottom:0.75rem;">
+        <div style="font-weight:700;">Import Hasil Tes Kandidat</div>
+        <button type="button" class="btn btn-ghost btn-sm" id="btn-close-import-modal">&times;</button>
+      </div>
+      <p style="font-size:0.85rem; color:var(--text-muted); margin-top:0;">
+        Tempel <strong>Kode Hasil Tes</strong> (<code>DISC1:...</code>, <code>PAPI1:...</code>, atau <code>CFIT1:...</code>) atau pilih file <code>.json</code> yang dikirim oleh kandidat.
+      </p>
+      <div class="form-group" style="margin-bottom: 0.85rem;">
+        <label for="import-file-input">Pilih File Hasil (.json)</label>
+        <input type="file" id="import-file-input" accept=".json,application/json" />
+      </div>
+      <div class="form-group" style="margin-bottom: 1rem;">
+        <label for="import-text-input">Atau Tempel Kode Hasil / Isi JSON</label>
+        <textarea id="import-text-input" rows="5" placeholder="DISC1:... / PAPI1:... / CFIT1:..."></textarea>
+      </div>
+      <button type="button" class="btn btn-primary" id="btn-submit-import" style="width:100%;">Proses &amp; Simpan ke Dashboard HRD</button>
+    </div>
+  </div>
+
+  <div class="toast-container" id="toast-container"></div>
+
+  <script src="js/disc-questions.js?v=5"></script>
+  <script src="js/disc-profiles.js?v=5"></script>
+  <script src="js/disc-engine.js?v=5"></script>
+  <script src="js/papi-data.js?v=5"></script>
+  <script src="js/papi-engine.js?v=5"></script>
+  <script src="js/cfit-data.js?v=5"></script>
+  <script src="js/cfit-engine.js?v=5"></script>
+  <script src="js/integrated-report.js?v=5"></script>
+  <script src="js/storage.js?v=5"></script>
+  <script src="js/app.js?v=5"></script>
+</body>
+</html>

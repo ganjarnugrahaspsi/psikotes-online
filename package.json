@@ -1,0 +1,7 @@
+{
+  "name": "psikotes-online-hrd",
+  "version": "2.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Aplikasi Psikotes Online Terpadu (DISC, PAPI Kostick, CFIT) dengan backend Vercel API Routes dan Google Sheets"
+}
